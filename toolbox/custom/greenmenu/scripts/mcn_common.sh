@@ -14,7 +14,7 @@ BUNDLE_ID=58
 # Scratch space in RAM for comparisons.
 MCN_TMP=/dev/shmem
 # HMI builds this mod was verified on; datapool ids differ between builds.
-HMI_VERSIONS="H29.319.120"
+HMI_VERSIONS="H29.319.93"
 # The unit's awk is GNU Awk 3.1.5: given a file it cannot open, it frees a buffer that is not on
 # the heap, takes SIGSEGV and aborts, and the unit's mcproot resets the whole unit on any crashed
 # process (mQbEMU: "Process crash detected: usr/bin/awk", "About to reset"). awk therefore only
