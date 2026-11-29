@@ -56,7 +56,9 @@ A firmware-specific adaptation of [perkthefox/mst2-cluster-nav](https://github.c
 | 液晶仪表 | `3G0 920 791 C/D` |
 
 **目前仅在上述车辆及硬件组合上完成初步实车验证。其他固件、车机和仪表型号尚未验证。**
+
 **感谢河北小磊车灯协助测试791C仪表。**
+
 **特别注意：本 Fork 不支持 Delphi MST2 车机，也不应直接用于其他 TechniSat/Preh 固件版本。**
 
 ## 🗺️ 实现功能
