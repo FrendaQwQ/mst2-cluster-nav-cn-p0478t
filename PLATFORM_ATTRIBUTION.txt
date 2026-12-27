@@ -3,6 +3,6 @@ Original project: https://github.com/perkthefox/mst2-cluster-nav
 Upstream commit: 731e0f8f491577cd7fa69634514ffaff0800d957
 
 CN P0478T / VW 791D adaptation by FrendaQwQ with assistance from OpenAI Codex.
-Upstream 1.1.2 migration and local validation assisted by Doubao.
+Upstream 1.1.2 migration and local validation assisted by Kimi3.1 Pro from Doubao.
 Platform changes cover firmware fingerprints, HMI version, DisplayManager call site and 791D display geometry.
 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International. See LICENSE and NOTICE.
