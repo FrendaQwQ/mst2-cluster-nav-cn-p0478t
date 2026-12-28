@@ -7,6 +7,7 @@
 > **兼容性限制**
 >
 > **仅适用于 TechniSat/Preh 制造的 MST2 车机，不支持 Delphi MST2。** 请勿仅凭车机属于 MIB2/MST2 系列就判断兼容；安装前必须核对制造商、固件及硬件版本。
+> 
 > **原始项目：** [perkthefox/mst2-cluster-nav](https://github.com/perkthefox/mst2-cluster-nav)  
 > **原作者：** Anton Perk ([@perkthefox](https://github.com/perkthefox))  
 > **固件适配及实车验证：** [@FrendaQwQ](https://github.com/FrendaQwQ)  
@@ -23,7 +24,7 @@
 
 感谢 **Anton Perk** 开源 [mst2-cluster-nav](https://github.com/perkthefox/mst2-cluster-nav)：让原本不支持 CarPlay 辅助屏幕的 MST2 车机，把 iPhone 原生生成的导航地图投到液晶仪表，并提供原厂风格转向引导。上游主要针对欧洲版斯柯达 P0480T 固件开发，无法直接用于中国版大众 P0478T。
 
-**本 Fork 在尽量保留上游核心架构的前提下，完成 CN 固件与 791C/D 仪表的兼容适配**，不重新设计原作者的实现。上游完整说明见第二层中文翻译（[英文原文](https://github.com/perkthefox/mst2-cluster-nav/blob/v1.1.2/README.md)）。
+**本 Fork 在尽量保留上游核心架构的前提下，完成 CN 固件与 791C/D 仪表的兼容适配**，不重新设计原作者的实现。
 
 ### 已测试配置
 
@@ -85,7 +86,7 @@
 
 ### 致谢
 
-**特别感谢 [Anton Perk (@perkthefox)](https://github.com/perkthefox)** 开放源代码与研究成果——CarPlay AltScreen 协商、H.264 处理、MOST 通路复用、iAP2 导航处理、HMI/BAP 集成与 Toolbox 机制均建立在其工作之上，没有原作者的开放成果就没有本 Fork。同时感谢：[OneB1t/VcMOSTRenderMqb](https://github.com/OneB1t/VcMOSTRenderMqb)、[olli991/mib-std2-pq-zr-toolbox](https://github.com/olli991/mib-std2-pq-zr-toolbox)、河北小磊车灯（791C 测试）、mQbEMU 及上游致谢的研究者、长期分享 MIB2/CarPlay/MQB 技术的社区、OpenAI Codex（1.0.0–1.1.1 轮次）、Doubao Work（Kimi K3.1 Pro，1.1.2 迁移与离线验证）。
+**特别感谢 [Anton Perk (@perkthefox)](https://github.com/perkthefox)** 开放源代码与研究成果——CarPlay AltScreen 协商、H.264 处理、MOST 通路复用、iAP2 导航处理、HMI/BAP 集成与 Toolbox 机制均建立在其工作之上，没有原作者的开放成果就没有本 Fork。同时感谢：[OneB1t/VcMOSTRenderMqb](https://github.com/OneB1t/VcMOSTRenderMqb)、[olli991/mib-std2-pq-zr-toolbox](https://github.com/olli991/mib-std2-pq-zr-toolbox)、河北小磊车灯（791C 测试）、mQbEMU 及上游致谢的研究者、长期分享 MIB2/CarPlay/MQB 技术的社区。
 
 当一项功能已建立在社区公开研究之上，最值得增加的应是新的代码与贡献，而不只是更高的报价。如果本项目对你有帮助，请优先为上游仓库点 Star：⭐ **[perkthefox/mst2-cluster-nav](https://github.com/perkthefox/mst2-cluster-nav)**。
 
