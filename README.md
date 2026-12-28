@@ -7,9 +7,6 @@
 > **兼容性限制**
 >
 > **仅适用于 TechniSat/Preh 制造的 MST2 车机，不支持 Delphi MST2。** 请勿仅凭车机属于 MIB2/MST2 系列就判断兼容；安装前必须核对制造商、固件及硬件版本。
-
-**本文档分两层：** [一、本 Fork 说明](#一本-fork-说明) · [二、上游 README 中文翻译](#二上游-readme-中文翻译)
-
 > **原始项目：** [perkthefox/mst2-cluster-nav](https://github.com/perkthefox/mst2-cluster-nav)  
 > **原作者：** Anton Perk ([@perkthefox](https://github.com/perkthefox))  
 > **固件适配及实车验证：** [@FrendaQwQ](https://github.com/FrendaQwQ)  
