@@ -78,7 +78,7 @@
 
 **前提**：① TechniSat/Preh 平台（非 Delphi）；② 5F 已启用开发者模式、可进 Green Engineering Menu（启用方法自理，本项目不提供教程）；③ 固件严格匹配 `MST2_CN_VW_ZR_P0478T` + `H29.319.93`（**本 Fork 不提供、不分发原厂固件**，勿改版本检测、强制安装或刷其他地区固件绕过校验）；④ 已按官方说明装好 Toolbox；⑤ 已保存并核验备份。
 
-**步骤**：下载对应 Release 资产 → 将包内 `custom/` 合并到 SD 卡 `custom/` → GEM → MIB STD2 Toolbox → Customization → GreenMenu → **Copy custom Green Engineering Menu screens and scripts to unit** → 重进菜单 → **Cluster_Navigation → Install / update** → 重启进入单次 Trial → 车辆停稳后验证地图、转向与断连恢复 → 确认无误再 **ENABLE PERMANENTLY**。详见 [docs/CN0478T.md](docs/CN0478T.md) 与第二层翻译。
+**步骤**：下载对应 Release 资产 → 将包内 `custom/` 合并到 SD 卡 `custom/` → GEM → MIB STD2 Toolbox → Customization → GreenMenu → **Copy custom Green Engineering Menu screens and scripts to unit** → 重进菜单 → **Cluster_Navigation → Install / update** → 重启进入单次 Trial → 车辆停稳后验证地图、转向与断连恢复 → 确认无误再 **ENABLE PERMANENTLY**。详见 [docs/CN0478T.md](docs/CN0478T.md)。
 
 **勿用上游 P0480T 二进制安装到 P0478T，勿安装到 Delphi MST2。**
 
@@ -92,4 +92,4 @@
 
 ### 许可证与免责声明
 
-继承原项目 **CC BY-NC-SA 4.0**，保留原作者署名、LICENSE、NOTICE 与 Git 历史。**本 Fork 对上游做了修改**：CN P0478T / 791C/D 适配、v1.1.2 迁移及上游 README 中文翻译；上游英文原文见[原仓库 v1.1.2](https://github.com/perkthefox/mst2-cluster-nav/blob/v1.1.2/README.md)。仅用于非商业技术研究与交流；与 Volkswagen、Apple 及相关供应商无官方关联，不提供原厂专有固件或授权文件。
+继承原项目 **CC BY-NC-SA 4.0**，保留原作者署名、LICENSE、NOTICE 与 Git 历史。**本 Fork 对上游做了修改**：CN P0478T / 791C/D 适配；上游英文原文见[原仓库 v1.1.2](https://github.com/perkthefox/mst2-cluster-nav/blob/v1.1.2/README.md)。仅用于非商业技术研究与交流；与 Volkswagen、Apple 及相关供应商无官方关联，不提供原厂专有固件或授权文件。
