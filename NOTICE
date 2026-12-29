@@ -9,3 +9,10 @@ credit "Anton Perk", link to the original repository, state the licence and say
 whether changes were made. Adaptations must be released under CC BY-NC-SA 4.0.
 Commercial use, including selling builds, activations or "paid versions", is not
 permitted without the author's written permission.
+
+The 1.1.2-Addon Front PDC popup policy and PatchPopupStack are derived from
+xPaiiN/mst2-carplay-vc v3.0, Copyright (c) 2025 xPaiiN, licensed under the MIT
+License; see LICENSE-xPaiiN. The CN switch integration and self-contained policy
+adaptation are local Addon changes. Stock Volkswagen/MIB class rights remain
+with their respective owners; the original JXE and complete converted HMI jar
+are not included in this source tree.

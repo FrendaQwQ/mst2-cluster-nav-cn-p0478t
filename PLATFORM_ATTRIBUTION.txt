@@ -6,3 +6,11 @@ CN P0478T / VW 791D adaptation by FrendaQwQ with assistance from OpenAI Codex.
 Upstream 1.1.2 migration and local validation assisted by Kimi K3.1 Pro from Doubao.
 Platform changes cover firmware fingerprints, HMI version, DisplayManager call site and 791D display geometry.
 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International. See LICENSE and NOTICE.
+
+1.1.2-Addon adds an optional, default-off Front PDC / CarPlay mini OPS policy derived from
+xPaiiN/mst2-carplay-vc v3.0 (MIT, Copyright (c) 2025 xPaiiN). See LICENSE-xPaiiN.
+The independent PDC jar is generated locally from the fixed CN P0478T H29.319.93
+MIBHMI.jxe and contains only the audited PopupStackManagerImpl patch and the
+self-contained ParkingPopupPolicy. No xPaiiN bridge, configuration or logging
+runtime is included. Full-screen OPS, RVC, VPS and native cluster-nav hooks are
+not modified by this feature.

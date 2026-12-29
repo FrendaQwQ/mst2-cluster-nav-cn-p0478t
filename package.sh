@@ -21,6 +21,7 @@ else
 fi
 sh "$HERE/toolbox/check.sh"
 sh "$HERE/hmi/build.sh"
+sh "$HERE/hmi-pdc/build.sh"
 sh "$HERE/native/build.sh"
 
 SD="$HERE/build/sd"
@@ -39,6 +40,16 @@ mkdir -p "$J"
     find . -exec env TZ=UTC touch -t "$STAMP" {} + &&
     { echo META-INF/MANIFEST.MF; find . -type f ! -path ./META-INF/MANIFEST.MF | sed 's#^\./##' |
         LC_ALL=C sort; } | TZ=UTC zip -q -X -D "$PKG/mst2-cluster-nav.jar" -@)
+J2="$HERE/build/pdc-jar"
+rm -rf "$J2"
+mkdir -p "$J2"
+(cd "$J2" && unzip -q "$HERE/hmi-pdc/build/mst2-cluster-nav-pdc.jar" &&
+    find . -exec env TZ=UTC touch -t "$STAMP" {} + &&
+    { echo META-INF/MANIFEST.MF; find . -type f ! -path ./META-INF/MANIFEST.MF | sed 's#^\./##' |
+        LC_ALL=C sort; } | TZ=UTC zip -q -X -D "$PKG/mst2-cluster-nav-pdc.jar" -@)
+PDC_SUM=$(gzip -c "$PKG/mst2-cluster-nav-pdc.jar" | tail -c 8 | od -A n -t x1 |
+    awk '{ for (i = 1; i <= NF; i++) s = s $i } END { print s }')
+echo "$PDC_SUM" > "$PKG/mst2-cluster-nav-pdc.sum"
 for lib in $(awk '!/^#/ && NF == 2 { print $2 }' "$PKG/preload.list"); do
     cp "$HERE/native/build/$lib" "$PKG/"
 done
