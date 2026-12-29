@@ -12,9 +12,9 @@
 > **原作者：** Anton Perk ([@perkthefox](https://github.com/perkthefox))  
 > **固件适配及实车验证：** [@FrendaQwQ](https://github.com/FrendaQwQ)  
 > **开发辅助：** OpenAI Codex；Doubao Work
-> **上游基线：** v1.1.2（发布提交 `731e0f8f491577cd7fa69634514ffaff0800d957`，2026-12-24）  
-> **稳定基线版本：** `1.1.2-cn0478T-791D`（Release 标签 [`v1.1.2-cn0478t`](https://github.com/FrendaQwQ/mst2-cluster-nav-cn-p0478t/releases/tag/v1.1.2-cn0478t)）  
-> **当前分支版本：** `1.1.2-Addon`（在稳定基线之上集成 mini OPS 可选补丁，资产 `mst2-cluster-nav-1.1.2-Addon.zip`）  
+> 
+> **上游基线：** v1.1.2（发布提交 `731e0f8f491577cd7fa69634514ffaff0800d957`，2026-12-24）    
+> **当前分支版本：** `1.1.2-Addon`集成 mini OPS 可选补丁  
 > **mini OPS 补丁来源：** [xPaiiN/mst2-carplay-vc](https://github.com/xPaiiN/mst2-carplay-vc) v3.0（MIT）  
 > **许可证：** CC BY-NC-SA 4.0（mini OPS 补丁的衍生部分适用 MIT，见 `LICENSE-xPaiiN`）
 
@@ -27,6 +27,9 @@
 感谢 **Anton Perk** 开源 [mst2-cluster-nav](https://github.com/perkthefox/mst2-cluster-nav)：让原本不支持 CarPlay 辅助屏幕的 MST2 车机，把 iPhone 原生生成的导航地图投到液晶仪表，并提供原厂风格转向引导。上游主要针对欧洲版斯柯达 P0480T 固件开发，无法直接用于中国版大众 P0478T。
 
 **本 Fork 在尽量保留上游核心架构的前提下，完成 CN 固件与 791C/D 仪表的兼容适配**，不重新设计原作者的实现。
+
+<img width="586" height="227" alt="image" src="https://github.com/user-attachments/assets/b278bc26-d130-45db-b451-6841aa9ec7cb" />
+
 
 ### 已测试配置
 
@@ -62,6 +65,8 @@
 ### mini OPS 补丁（Front PDC + CarPlay）
 
 **解决的问题**：原车前雷达 mini OPS 小窗弹出时，CarPlay 投屏会黑屏；开启本补丁后，小窗与 CarPlay 画面同屏，CarPlay 保持显示且可操作。
+<img width="610" height="378" alt="image" src="https://github.com/user-attachments/assets/855ab4ef-b04c-4cbe-ae6a-341f1865e8ad" />
+
 
 **来源与边界**：功能思路与 ASM 补丁器来自 [xPaiiN/mst2-carplay-vc](https://github.com/xPaiiN/mst2-carplay-vc) v3.0 的 [Front PDC view](https://github.com/xPaiiN/mst2-carplay-vc/wiki/Main-Display#front-pdc-view)（MIT）。本 Fork **仅移植这一项**。
 **默认关闭**：安装或更新后补丁不生效，原车行为完全不变；主投屏链路也不受它影响。
