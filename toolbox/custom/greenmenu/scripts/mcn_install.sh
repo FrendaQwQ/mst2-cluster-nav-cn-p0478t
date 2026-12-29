@@ -17,6 +17,12 @@ if mcn_navignore_lines > /dev/null; then
   mcn_navignore_lines
   exit 1
 fi
+if mcn_popup_conflict_lines > /dev/null; then
+  echo "Aborted: an xPaiiN cpvc-bridge is active in runHMI.sh."
+  echo "It can replace the same stock popup class. Remove it before installing the Addon:"
+  mcn_popup_conflict_lines
+  exit 1
+fi
 
 # From Install on, cpu.conf preloads the libraries on every boot, before the HMI and its guard
 # start: one that cannot be loaded resets the unit in a loop. So every file is checked against
@@ -56,16 +62,20 @@ mcn_mount_rw
 mkdir -p $LIBDIR
 ok=1
 mcn_put $SRC/mst2-cluster-nav.jar $MCN/mst2-cluster-nav.jar 644 || ok=0
+[ $ok = 1 ] && { mcn_put $SRC/mst2-cluster-nav-pdc.jar $MCN/mst2-cluster-nav-pdc.jar 644 || ok=0; }
+[ $ok = 1 ] && { mcn_put $SRC/mst2-cluster-nav-pdc.sum $MCN/mst2-cluster-nav-pdc.sum 644 || ok=0; }
 for lib in $LIBS; do
   [ $ok = 1 ] && { mcn_put $SRC/$lib $LIBDIR/$lib 755 || ok=0; }
 done
 if [ $ok = 1 ]; then
   mcn_put_commit $MCN/mst2-cluster-nav.jar
+  mcn_put_commit $MCN/mst2-cluster-nav-pdc.jar
+  mcn_put_commit $MCN/mst2-cluster-nav-pdc.sum
   for lib in $LIBS; do
     mcn_put_commit $LIBDIR/$lib
   done
 fi
-rm -f $MCN/mst2-cluster-nav.jar.new
+rm -f $MCN/mst2-cluster-nav.jar.new $MCN/mst2-cluster-nav-pdc.jar.new $MCN/mst2-cluster-nav-pdc.sum.new
 for lib in $LIBS; do
   rm -f $LIBDIR/$lib.new
 done
@@ -97,12 +107,12 @@ if ! mcn_installed || ! grep -q "^Bundle\.Startup\.Lateload = .*,$BUNDLE_ID\$" $
 fi
 # The boot-loop counters too: a count left from before (an unload that failed) would take the
 # fresh install out again on the next boot.
-rm -f $MCN/off-reason $MCN/hmi-busy $MCN/hmi-strikes $MCN/boot-up $MCN/boot-loops $MCN/boot-early
+rm -f $MCN/off-reason $MCN/pdc-off-reason $MCN/hmi-busy $MCN/hmi-strikes $MCN/boot-up $MCN/boot-loops $MCN/boot-early
 for c in sal dm ipod; do
   rm -f $MCN/off-$c $MCN/strikes-$c $MCN/busy-$c
 done
 
-rm -f $MCN/enabled
+rm -f $MCN/enabled $MCN/pdc-enabled
 mcn_history "installed $(sed -n "1s/^# //p" $SRC/MANIFEST)"
 # The trial is the next boot's: the running hooks must not take it (native/include/mcn_hook.h).
 touch /dev/shmem/mst2-cluster-nav-armed $MCN/trial

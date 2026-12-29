@@ -120,6 +120,19 @@ script
 
 keyValue
     value   String sys 0x00000000 0
+    label   "Front PDC + CarPlay (mini OPS only; default OFF; enabling requires permanent cluster-nav + reboot):"
+    poll    0
+
+script
+    value   sys 1 0x0100 "/tsd/etc/persistence/esd/scripts/mcn_set_pdc-on.sh"
+    label   "Front PDC + CarPlay: ENABLE (verify payload, then reboot)"
+
+script
+    value   sys 1 0x0100 "/tsd/etc/persistence/esd/scripts/mcn_set_pdc-off.sh"
+    label   "Front PDC + CarPlay: DISABLE (stock popup behavior)"
+
+keyValue
+    value   String sys 0x00000000 0
     label   ""
     poll    0
 

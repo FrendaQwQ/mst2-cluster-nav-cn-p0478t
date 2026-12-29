@@ -14,5 +14,6 @@ if mcn_traces; then
   echo "Not every trace could be removed; the stock copies stay in $MCN/backup."
   exit 1
 fi
+rm -f /dev/shmem/mst2-cluster-nav-pdc-on
 rm -rf $MCN
 echo "Removed. Reboot the unit."
