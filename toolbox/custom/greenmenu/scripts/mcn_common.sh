@@ -94,6 +94,11 @@ mcn_navignore_lines() {
   mcn_strip_block $HMI_SH | grep -v '^[ 	]*#' | grep 'NavActiveIgnore.jar'
 }
 
+# Another active owner of PopupStackManagerImpl would make bootclasspath order unsafe.
+mcn_popup_conflict_lines() {
+  mcn_strip_block $HMI_SH | grep -v '^[ 	]*#' | grep 'cpvc-bridge'
+}
+
 # Its Enable copies runHMI.sh to $HMI_BAK once, when there is none, and never removes it; its
 # Disable copies $HMI_BAK back over runHMI.sh. A copy made before Install would drop our block, and
 # with it the guard and the boot-loop breaker, while cpu.conf still preloads the libraries. So an

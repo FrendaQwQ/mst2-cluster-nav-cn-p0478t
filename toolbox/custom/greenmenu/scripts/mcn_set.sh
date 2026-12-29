@@ -1,7 +1,7 @@
 #!/bin/ksh
 # mst2-cluster-nav - settings: mcn_set.sh enable|disable|trial|arrows|auto|fps10|fps20|fps25|fps30|
 #   keyframe0|keyframe1|keyframe2|scene-map|scene-app|display|display-reset|
-#   zoom-off|zoom1250|zoom1500|status|diag
+#   zoom-off|zoom1250|zoom1500|pdc-on|pdc-off|status|diag
 # Copyright (c) 2026 Anton Perk. CC BY-NC-SA 4.0, see LICENSE and NOTICE.
 . /tsd/etc/persistence/esd/scripts/mcn_common.sh
 
@@ -18,6 +18,10 @@ fi
 case "$1" in
   enable|trial) [ "$REGISTERED" = yes ] || set -- status ;;
 esac
+if [ "$1" = pdc-on ] && { [ "$REGISTERED" != yes ] || [ ! -e $MCN/enabled ]; }; then
+  echo "Front PDC requires cluster navigation to be ENABLED PERMANENTLY first."
+  exit 1
+fi
 case "$1" in
   enable)
     touch $MCN/enabled
@@ -26,9 +30,9 @@ case "$1" in
     echo "ENABLED PERMANENTLY: the mod loads on EVERY boot from now on."
     ;;
   disable)
-    rm -f $MCN/enabled $MCN/trial
-    mcn_history "disabled"
-    echo "Not loaded from the next boot."
+    rm -f $MCN/enabled $MCN/trial $MCN/pdc-enabled $MCN/pdc-off-reason
+    mcn_history "disabled (Front PDC off)"
+    echo "Not loaded from the next boot. Front PDC is also off."
     ;;
   trial)
     # An old reason would read as if the trial had failed too.
@@ -59,6 +63,33 @@ case "$1" in
   display-reset) rm -f $MCN/display; echo "Cluster geometry: default (244 146 171 71 460 347)" ;;
   zoom-off) rm -f $MCN/zoom; echo "CarPlay cluster map zoom-out off ($NEXT)" ;;
   zoom1250|zoom1500) echo ${1#zoom} > $MCN/zoom; echo "CarPlay cluster map zoom-out x${1#zoom} / 1000 ($NEXT)" ;;
+  pdc-on)
+    pdc_expected=
+    [ -s $MCN/mst2-cluster-nav-pdc.sum ] && read pdc_expected < $MCN/mst2-cluster-nav-pdc.sum
+    pdc_actual=$(mcn_sum $MCN/mst2-cluster-nav-pdc.jar 2>/dev/null)
+    if [ -z "$pdc_expected" ] || [ "$pdc_actual" != "$pdc_expected" ]; then
+      echo "Front PDC payload is missing or damaged. Run Install / update; PDC remains OFF."
+      exit 1
+    fi
+    touch $MCN/pdc-enabled
+    rm -f $MCN/pdc-off-reason
+    mcn_history "Front PDC enabled"
+    if [ -e /dev/shmem/mst2-cluster-nav-pdc-on ]; then
+      echo "Front PDC ENABLED now (its patch was already loaded in this HMI)."
+    else
+      echo "Front PDC ARMED: reboot now. The patch loads only after restart."
+    fi
+    echo "Only the small mini OPS popup over visible CarPlay is affected."
+    ;;
+  pdc-off)
+    rm -f $MCN/pdc-enabled $MCN/pdc-off-reason
+    mcn_history "Front PDC disabled"
+    if [ -e /dev/shmem/mst2-cluster-nav-pdc-on ]; then
+      echo "Front PDC OFF: stock popup behavior now; its patch unloads on the next HMI restart."
+    else
+      echo "Front PDC OFF: the stock popup class will be used."
+    fi
+    ;;
   status) ;;
   diag)
     # Run while CarPlay is connected. Contains the route, the phone's identity and the unit's
@@ -71,14 +102,17 @@ case "$1" in
         "cat /dev/shmem/mst2-cluster-nav.log" "cat /tsd/var/sal/carplay/iap2.cfg" \
         "cat /dev/shmem/mst2-cluster-nav-iap2.cfg" \
         "ls -l /dev/shmem/mst2-cluster-nav-rg-ready" \
+        "ls -l /dev/shmem/mst2-cluster-nav-pdc-on" \
+        "cat $MCN/mst2-cluster-nav-pdc.sum" \
+        "mcn_sum $MCN/mst2-cluster-nav-pdc.jar" \
         "ls -l $MCN $LIBDIR" "date -t" "grep LD_PRELOAD $CPU_CONF" \
         "ls -l $HMI_SH* /tsd/hmi/HMI/jar" "grep -n BOOTCLASSPATH $HMI_SH" "pidin" \
         "cat $MCN/log.old.1" "cat $MCN/log.old" "cat $MCN/log.1" "cat $MCN/log"; do
         echo "### $c"
         $c 2>&1
       done
-      for f in mode fps keyframe scene display kbps zoom enabled \
-        trial off-reason history history.old hmi-busy hmi-strikes boot-up boot-loops boot-early \
+      for f in mode fps keyframe scene display kbps zoom enabled pdc-enabled \
+        trial off-reason pdc-off-reason history history.old hmi-busy hmi-strikes boot-up boot-loops boot-early \
         off-sal off-dm off-ipod \
         strikes-sal strikes-dm strikes-ipod busy-sal busy-dm busy-ipod; do
         [ -e $MCN/$f ] && echo "### $f: $(cat $MCN/$f)"
@@ -109,6 +143,17 @@ else
   echo "STATE: OFF (not loaded at boot). 'Arm another trial boot' or 'ENABLE PERMANENTLY'."
 fi
 echo "HMI $(mcn_hmi_version); registered: $REGISTERED"
+if [ -e $MCN/pdc-off-reason ]; then
+  echo "Front PDC: FAULT / OFF - $(cat $MCN/pdc-off-reason)"
+elif [ -e $MCN/pdc-enabled ] && [ -e /dev/shmem/mst2-cluster-nav-pdc-on ]; then
+  echo "Front PDC: ACTIVE (mini OPS only, while visible CarPlay is behind it)"
+elif [ -e $MCN/pdc-enabled ]; then
+  echo "Front PDC: ARMED - reboot to load the optional patch"
+elif [ -e /dev/shmem/mst2-cluster-nav-pdc-on ]; then
+  echo "Front PDC: OFF - stock policy now, patch unloads on the next HMI restart"
+else
+  echo "Front PDC: OFF - stock popup class (default)"
+fi
 [ -e $MCN/off-reason ] && echo "turned itself off: $(cat $MCN/off-reason)"
 for c in sal dm ipod; do
   [ -e $MCN/off-$c ] && echo "$c hooks off after repeated crashes (Install turns them on again)"
