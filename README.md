@@ -65,6 +65,7 @@
 ### mini OPS 补丁（Front PDC + CarPlay）
 
 **解决的问题**：原车前雷达 mini OPS 小窗弹出时，CarPlay 投屏会黑屏；开启本补丁后，小窗与 CarPlay 画面同屏，CarPlay 保持显示且可操作。
+
 <img width="610" height="378" alt="image" src="https://github.com/user-attachments/assets/855ab4ef-b04c-4cbe-ae6a-341f1865e8ad" />
 
 
