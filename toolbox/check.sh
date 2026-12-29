@@ -19,6 +19,8 @@ BOOTCLASSPATH="$BOOTCLASSPATH -Xbootclasspath/p:$MIBJAR/NavActiveIgnore.jar"#' "
 sed 's#^\(BOOTCLASSPATH=.*\)$#\1\
 \# BOOTCLASSPATH="$BOOTCLASSPATH -Xbootclasspath/p:$MIBJAR/NavActiveIgnore.jar"#' "$T/mod.sh" \
     > "$T/navignore-comment.sh"
+sed 's#^\(BOOTCLASSPATH=.*\)$#\1\
+BOOTCLASSPATH="cpvc-bridge-base.jar:$BOOTCLASSPATH"#' "$T/mod.sh" > "$T/cpvc.sh"
 printf '%s\n' 'Bundle.Name.61 = A' 'Bundle.Startup.Lateload = 61,62,75' 'Bundle.Name.62 = B' \
     > "$T/stock.properties"
 printf '%s\n' 'service iMX6.DispMg' '   envar LD_PRELOAD /lib/libmmappriofix.so.1' \
@@ -31,6 +33,7 @@ elf() {
 fail=0
 bad() {
     echo "$1"
+    if [ -n "${W:-}" ] && [ -f "$W/out" ]; then sed 's/^/  script output: /' "$W/out"; fi
     fail=1
 }
 
@@ -44,7 +47,7 @@ map() {
         s#/tsd/lib/mst2-cluster-nav#$W/lib#g; s#/tsd/hmi/HMI/jar#$W/jar#g
         s#/tsd/hmi/HMI/config/bundles.properties#$W/bundles.properties#g
         s#/tsd/bin/sal/tsd.mibstd2.sal.main#$W/sal.main#g
-        s#/usr/bin/sleep#sleep_stub#g; s#/usr/bin/##g; s#/bin/mount#mount_stub#g; s#/bin/date -t#echo \$TNOW#g
+        s#/usr/bin/sleep#sleep_stub#g; s#/usr/bin/##g; s#/bin/gzip#gzip#g; s#/bin/mount#mount_stub#g; s#/bin/date -t#echo \$TNOW#g
         s#/bin/rm #rm #g; s#/bin/cp #cp #g; s#/bin/mv #mv #g; s#/bin/sync#sync#g"
 }
 mount_stub() {
@@ -64,7 +67,7 @@ sleep_stub() {
     esac
 }
 
-# guard <runHMI.sh> <setup> <expect loaded y|n> <expect reason> <name>
+# guard <runHMI.sh> <setup> <expect loaded y|n> <expect reason> <name> [expect PDC y|n]
 guard() {
     W="$T/w"
     rm -rf "$W"
@@ -84,7 +87,7 @@ guard() {
     eval "$2"
     cd "$HERE"
     sed -n '/^# >>> mst2-cluster-nav/,/^# <<< mst2-cluster-nav/p' "$W/runHMI.sh" | map > "$W/block.sh"
-    run_guard "$3" "$4" "$5"
+    run_guard "$3" "$4" "$5" "${6:-}"
 }
 run_guard() {
     # As in runHMI.sh: not under set -e, and no failure may end it.
@@ -92,15 +95,41 @@ run_guard() {
      wait)
     loaded=n
     [ "$(cat "$W/bcp")" != stock ] && loaded=y
+    pdc=n
+    case "$(cat "$W/bcp")" in */mst2-cluster-nav-pdc.jar:stock:*) pdc=y ;; esac
     reason="$(cat "$W/var/off-reason" 2>/dev/null || true)"
     if [ "$loaded" != "$1" ] || [ "$reason" != "$2" ]; then
         bad "guard FAILED ($3): loaded=$loaded reason=$reason"
     fi
+    if [ -n "${4:-}" ] && [ "$pdc" != "$4" ]; then
+        bad "guard FAILED ($3): PDC loaded=$pdc expected=$4"
+    fi
+}
+make_pdc() {
+    echo 'PDC shell-test payload' > var/mst2-cluster-nav-pdc.jar
+    sum=$(gzip -c var/mst2-cluster-nav-pdc.jar | tail -c 8 | od -A n -t x1 |
+        awk '{ for (i = 1; i <= NF; i++) s = s $i } END { print s }')
+    echo "$sum" > var/mst2-cluster-nav-pdc.sum
 }
 guard "$T/mod.sh" 'touch var/enabled' y '' 'enabled, the block inside runHMI.sh'
 [ "$(cat "$W/var/hmi-busy")" = 1796000000 ] || bad "guard FAILED: no HMI crash mark"
 guard "$T/mod.sh" 'touch var/trial' y '' 'trial boot'
 guard "$T/mod.sh" 'touch var/trial shm/mst2-cluster-nav-armed' n '' 'trial armed on this boot'
+guard "$T/mod.sh" 'make_pdc; touch var/enabled' y '' 'PDC payload installed, default off' n
+[ ! -e "$W/var/pdc-enabled" ] && [ ! -e "$W/shm/mst2-cluster-nav-pdc-on" ] ||
+    bad "guard FAILED: PDC enabled by payload alone"
+guard "$T/mod.sh" 'make_pdc; touch var/enabled var/pdc-enabled' y '' 'PDC explicitly enabled' y
+[ -e "$W/shm/mst2-cluster-nav-pdc-on" ] || bad "guard FAILED: no PDC load marker"
+guard "$T/mod.sh" 'make_pdc; touch var/enabled var/pdc-enabled; printf x >> var/mst2-cluster-nav-pdc.jar' \
+    y '' 'PDC damaged payload' n
+[ ! -e "$W/var/pdc-enabled" ] && grep -q 'PDC jar or checksum' "$W/var/pdc-off-reason" ||
+    bad "guard FAILED: damaged PDC switch or reason"
+guard "$T/mod.sh" 'make_pdc; rm var/mst2-cluster-nav-pdc.sum; touch var/enabled var/pdc-enabled' \
+    y '' 'PDC checksum missing' n
+[ ! -e "$W/var/pdc-enabled" ] && grep -q 'PDC jar or checksum' "$W/var/pdc-off-reason" ||
+    bad "guard FAILED: missing PDC checksum switch or reason"
+guard "$T/cpvc.sh" 'make_pdc; touch var/enabled var/pdc-enabled' n \
+    'the xPaiiN popup/CarPlay bridge is active' 'xPaiiN bridge added later' n
 guard "$T/mod.sh" 'touch var/enabled media/mp000/mst2-cluster-nav-disable' n \
     "kill switch on $T/w/media/mp000: could not be removed from cpu.conf" 'kill switch, read-only'
 guard "$T/mod.sh" 'touch var/enabled media/mp000/mst2-cluster-nav-disable; MOUNT_OK=y' n \
@@ -272,6 +301,15 @@ install "$T/mod.sh" y n 'own block names the jar'
 install "$T/navignore.sh" y y 'patch'
 install "$T/navignore.sh" n n 'line left without the jar'
 install "$T/navignore-comment.sh" y n 'commented line'
+popup_conflict() {
+    got=$( (. "$SCRIPTS/mcn_common.sh"
+            HMI_SH="$1"
+            mcn_popup_conflict_lines > /dev/null) && echo y || echo n)
+    [ "$got" = "$2" ] || bad "install check FAILED ($3): popup conflict=$got"
+}
+popup_conflict "$T/mod.sh" n 'own PDC block is not a conflict'
+popup_conflict "$T/cpvc.sh" y 'active xPaiiN bridge'
+popup_conflict "$T/navignore-comment.sh" n 'commented unrelated bridge'
 
 # Uninstall (mcn_strip_block) gives the stock file back byte for byte.
 sed "$STRIP" "$T/mod.sh" | cmp -s - "$T/stock.sh" || bad "uninstall FAILED: not stock"
@@ -297,6 +335,8 @@ unit() {
     C="$W/media/mp001/custom/mst2-cluster-nav"
     cp "$PKG/runHMI.block" "$PKG/bundles.block" "$PKG/preload.list" "$C/"
     echo jar > "$C/mst2-cluster-nav.jar"
+    echo pdc-jar > "$C/mst2-cluster-nav-pdc.jar"
+    (. "$W/scripts/mcn_common.sh"; mcn_sum "$C/mst2-cluster-nav-pdc.jar" > "$C/mst2-cluster-nav-pdc.sum")
     for lib in sal dm ipod; do
         elf "$C/libmcn_$lib.so" "$lib payload"
     done
@@ -353,17 +393,27 @@ cmp -s "$W/var/backup/cpu.conf" "$T/stock.conf" &&
     bad "update FAILED: entries added twice"
 [ "$(gem mcn_set_zoom1250.sh)" = ok ] && [ "$(cat "$W/var/zoom")" = 1250 ] ||
     bad "settings FAILED: zoom"
+[ "$(gem mcn_set_pdc-on.sh)" = failed ] && [ ! -e "$W/var/pdc-enabled" ] ||
+    bad "settings FAILED: PDC enabled before permanent navigation"
+[ "$(gem mcn_set_enable.sh)" = ok ] && [ "$(gem mcn_set_pdc-on.sh)" = ok ] &&
+    [ -e "$W/var/pdc-enabled" ] || bad "settings FAILED: PDC enable"
+[ "$(gem mcn_set_status.sh)" = ok ] && grep -q 'Front PDC: ARMED' "$W/out" ||
+    bad "settings FAILED: PDC status"
+[ "$(gem mcn_set_pdc-off.sh)" = ok ] && [ ! -e "$W/var/pdc-enabled" ] ||
+    bad "settings FAILED: PDC disable"
 [ "$(gem mcn_set_status.sh)" = ok ] && grep -q 'zoom: 1250' "$W/out" || bad "settings FAILED: status"
 [ "$(gem mcn_set_diag.sh)" = ok ] &&
     grep -q '^all as the mod was made and tested for$' "$W/media/mp001/mst2-cluster-nav-diag.txt" ||
     bad "settings FAILED: diag: $(cat "$W/out")"
-[ "$(gem mcn_uninstall.sh)" = ok ] && stock && [ ! -e "$W/var" ] && [ ! -e "$W/lib" ] ||
-    bad "uninstall FAILED: $(cat "$W/out")"
+touch "$W/shm/mst2-cluster-nav-pdc-on"
+[ "$(gem mcn_uninstall.sh)" = ok ] && stock && [ ! -e "$W/var" ] && [ ! -e "$W/lib" ] &&
+    [ ! -e "$W/shm/mst2-cluster-nav-pdc-on" ] || bad "uninstall FAILED: $(cat "$W/out")"
 [ "$(ls -l "$W/cpu.conf" | cut -c1-10)" = -rw-r----- ] || bad "uninstall FAILED: cpu.conf mode lost"
 
 # A damaged package changes nothing: wrong check value, empty file, not an ARM library.
 for damage in 'printf x >> "$C/libmcn_dm.so"' ': > "$C/libmcn_sal.so"; manifest' \
     'echo text > "$C/libmcn_ipod.so"; manifest' 'rm "$C/MANIFEST"' \
+    'printf x >> "$C/mst2-cluster-nav-pdc.jar"' 'rm "$C/mst2-cluster-nav-pdc.sum"' \
     'printf "\\177ELF\\001\\001\\001%09d\\003\\000\\003\\000x86" 0 > "$C/libmcn_dm.so"; manifest' \
     'grep -v libmcn_dm "$C/MANIFEST" > "$T/m"; mv "$T/m" "$C/MANIFEST"'; do
     unit
